@@ -5,8 +5,14 @@ set -eu
 repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 [ "$#" = 2 ] || { echo "usage: $0 BINARY OUTPUT.tar.gz" >&2; exit 1; }
 [ -x "$1" ] || { echo "not executable: $1" >&2; exit 1; }
+case "$(uname -m)" in
+    x86_64) arch=x86_64 ;;
+    aarch64|arm64) arch=arm64 ;;
+    *) echo "unsupported Linux architecture" >&2; exit 1 ;;
+esac
+bundle="rustudio-linux-$arch"
 temp=$(mktemp -d)
-stage="$temp/rustudio-linux-x86_64"
+stage="$temp/$bundle"
 mkdir -p "$stage"
 trap 'rm -rf "$temp"' EXIT HUP INT TERM
 install -m 755 "$1" "$stage/rustudio"
@@ -20,4 +26,4 @@ cp "$repo"/assets/icons/rustudio-*.png "$repo/assets/icons/rustudio.svg" "$stage
 cp "$repo/assets/linux/rustudio.desktop" "$stage/assets/linux/"
 [ ! -d "$repo/plugins" ] || cp -R "$repo/plugins" "$stage/plugins"
 mkdir -p "$(dirname "$2")"
-tar -czf "$2" -C "$temp" rustudio-linux-x86_64
+tar -czf "$2" -C "$temp" "$bundle"

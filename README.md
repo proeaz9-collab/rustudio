@@ -53,7 +53,8 @@ and GUIs, without Wine.
 Download the latest build from the
 [releases page](https://github.com/rustudio-org/rustudio/releases):
 
-- **Linux (x86_64):** extract the archive and run `./install.sh`. It installs
+- **Linux (x86_64 or ARM64, glibc):** extract the archive for your architecture
+  and run `./install.sh`. It installs
   into `~/.local` and adds rustudio to your app launcher. Run it again from a
   newer archive to upgrade; `./install.sh --uninstall` removes it.
 - **Windows (x64):** extract the ZIP and double-click `install.cmd` (no admin
@@ -104,7 +105,7 @@ export RUSTUDIO_STUDIO_DIR=~/.var/app/org.vinegarhq.Vinegar/data/vinegar/version
 | Platform | Status |
 |---|---|
 | Linux x86_64 (Wayland or X11) | Supported |
-| Linux ARM64 | Should build; untested |
+| Linux ARM64 (glibc) | Native build and installation smoke test in CI |
 | macOS 11+ (Apple Silicon and Intel) | Builds and runs (tested on Apple Silicon) |
 | Windows x86_64 (MSVC) | Builds and runs (tested on Windows 11) |
 | Android | Recommended fork: [GoyDevv/Rustudio-Android](https://github.com/GoyDevv/Rustudio-Android) |

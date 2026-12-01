@@ -76,10 +76,22 @@ jobs:
           name: rustudio-macos-universal
           path: target/macos/*.zip
 
-  # Linux x86_64 (built on 22.04 so it runs on older glibc) and Windows x64:
-  # the binary, api-dump.json beside it, and the licences.
+  # Linux packages use native runners on 22.04 for older glibc compatibility.
   linux-release:
-    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            arch: x86_64
+            elf_machine: 'Advanced Micro Devices X86-64'
+          - runner: ubuntu-22.04-arm
+            arch: arm64
+            elf_machine: 'AArch64'
+    runs-on: ${{ matrix.runner }}
+    env:
+      ARCH: ${{ matrix.arch }}
+      ELF_MACHINE: ${{ matrix.elf_machine }}
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
@@ -88,12 +100,13 @@ jobs:
       - run: cargo build --workspace --release --locked
       - name: Package
         run: |
-          tools/linux/package.sh target/release/rustudio dist/rustudio-linux-x86_64.tar.gz
+          LC_ALL=C readelf -h target/release/rustudio | grep -E "Machine:[[:space:]]+$ELF_MACHINE$"
+          tools/linux/package.sh target/release/rustudio "dist/rustudio-linux-$ARCH.tar.gz"
       - name: Verify Linux installation
-        run: python3 tools/linux/test-package.py dist/rustudio-linux-x86_64.tar.gz
+        run: python3 tools/linux/test-package.py "dist/rustudio-linux-$ARCH.tar.gz"
       - uses: actions/upload-artifact@v4
         with:
-          name: rustudio-linux-x86_64
+          name: rustudio-linux-${{ matrix.arch }}
           path: dist/*.tar.gz
 
   windows-release:
@@ -120,7 +133,7 @@ jobs:
           name: rustudio-windows-x64
           path: dist/*.zip
 
-  # A v* tag: attaches the three downloads and their SHA-256 sums to the
+  # A v* tag: attaches the downloads and their SHA-256 sums to the
   # release the maintainer drafted for this tag, then publishes it. This job
   # never creates a release: one made here would be credited to
   # github-actions instead of its author.
